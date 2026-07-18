@@ -48,3 +48,34 @@ MONEY_TOLERANCE = 0.01
 
 # The scored threshold column in the frozen MTSP table.
 THRESHOLD_COLUMN = "core_challenge_threshold"
+
+
+class PackNotFound(RuntimeError):
+    """The organizer pack is missing, and every scored path needs it."""
+
+
+def ensure_pack() -> Path:
+    """Fail early and legibly when the pack is not where we expect it.
+
+    The pack is DRAFT and not licensed for redistribution, so it is not in the
+    repository. Without this check a fresh checkout fails during test
+    collection with an unrelated-looking error.
+    """
+    if MTSP_PATH.exists():
+        return PACK_ROOT
+
+    raise PackNotFound(
+        "\n"
+        f"  Organizer pack not found at: {PACK_ROOT}\n"
+        "\n"
+        "  The pack is not redistributed with this repository (it is marked\n"
+        "  DRAFT and not licensed for external distribution).\n"
+        "\n"
+        "  Point REALDOOR_PACK at your copy of the starter pack, the\n"
+        "  directory that contains data/, rules/, and synthetic_documents/:\n"
+        "\n"
+        "      REALDOOR_PACK=/path/to/realdoor-hackathon-starter-pack \\\n"
+        "          python -m unittest discover -s tests -t tests\n"
+        "\n"
+        "  or copy it to ./pack next to this README.\n"
+    )

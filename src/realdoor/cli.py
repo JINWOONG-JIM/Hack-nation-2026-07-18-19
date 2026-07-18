@@ -93,6 +93,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--ask", metavar="QUESTION", help="ask the rule corpus")
     args = parser.parse_args(argv)
 
+    try:
+        config.ensure_pack()
+    except config.PackNotFound as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+
     if args.ask:
         return ask(args.ask)
     if args.score_only:

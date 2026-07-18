@@ -14,7 +14,7 @@ import fitz
 from ..models import ExtractedDocument
 from ..safety import scan_lines
 from . import sourcebox
-from .layout import Line, pair_fields
+from .layout import Line, detect_issuer, pair_fields
 
 
 def has_text_layer(path: Path | str) -> bool:
@@ -90,5 +90,6 @@ def extract(
         fields=fields,
         rasterized=False,
         injection_detected=bool(findings),
+        issuer=detect_issuer(lines),
         extractor="text_layer",
     )

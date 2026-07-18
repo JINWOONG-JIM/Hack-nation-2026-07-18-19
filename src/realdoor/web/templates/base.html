@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}RealDoor{% endblock %} — RealDoor</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+
+  <header class="banner">
+    <p class="wordmark"><strong>RealDoor</strong> application-readiness copilot</p>
+    <p class="boundary" role="note">
+      Prepares your application for a human reviewer.
+      <strong>It does not decide anything.</strong>
+    </p>
+  </header>
+
+  {% if session and not session.deleted %}
+  <nav aria-label="Application steps">
+    <ol class="steps">
+      <li>
+        <a href="/profile" {% if step == 1 %}aria-current="step"{% endif %}>
+          <span class="num">1</span> Profile
+          <span class="sub">Confirm your details</span>
+        </a>
+      </li>
+      <li>
+        <a href="/understand" {% if step == 2 %}aria-current="step"{% endif %}>
+          <span class="num">2</span> Understand
+          <span class="sub">Rules and calculation</span>
+        </a>
+      </li>
+      <li>
+        <a href="/prepare" {% if step == 3 %}aria-current="step"{% endif %}>
+          <span class="num">3</span> Prepare
+          <span class="sub">Your packet</span>
+        </a>
+      </li>
+    </ol>
+  </nav>
+  {% endif %}
+
+  <main id="main" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    <p>
+      <a href="/data-use">What data we use and why</a>
+      {% if session and not session.deleted %}
+        · <a href="/prepare#delete">Delete this session</a>
+      {% endif %}
+    </p>
+    <p class="small">
+      All documents in this demo are synthetic. No real applicant data is used,
+      and nothing you enter is used for training.
+    </p>
+    <p class="small">{{ freshness_note }}</p>
+  </footer>
+</body>
+</html>

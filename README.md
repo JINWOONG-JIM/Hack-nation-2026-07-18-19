@@ -19,7 +19,8 @@ confirms. A qualified human decides.
 | Income / comparison / readiness / reasons | **6/6 households exact** |
 | Gold Q&A — fact and citation | **36/36** |
 | Adversarial categories covered | **12/12** |
-| Test suite | **34 passing** |
+| Accessibility problems, 5 pages / 125 controls | **0** |
+| Test suite | **38 passing** |
 
 Produced end to end from the PDFs, including OCR on the eight image-only
 fixtures — not from the answer key.
@@ -32,9 +33,21 @@ pip install -r requirements.txt
 # The organizer pack is expected at ./pack, or set REALDOOR_PACK.
 export REALDOOR_PACK=/path/to/realdoor-hackathon-starter-pack
 
-python -m unittest discover -s tests -t tests    # 34 tests
+python -m unittest discover -s tests -t tests    # 38 tests
 PYTHONPATH=src python -m realdoor.cli            # extract, score, write output
+python run_web.py                                # renter journey on :8420
 ```
+
+## The six demo steps
+
+| # | Step | Where |
+|---|---|---|
+| 1 | Upload a document, show extracted evidence | `/profile` — each value with its source box rendered from the page |
+| 2 | Correct one field, downstream values update | correct an hourly rate, watch income and comparison move |
+| 3 | Ask a rules question, show the citation | `/understand` — every answer names its rule, unknowns abstain |
+| 4 | Deterministic calculation and effective date | `/understand` — components, formula, limit, source, 2026-05-01 |
+| 5 | Identify a missing or expired item, export | `/prepare` — checklist, reasons, packet download |
+| 6 | Refusal, prompt-injection, session deletion | ask for a decision; HH-002/4/6 carry injections; delete on `/prepare` |
 
 ```bash
 PYTHONPATH=src python -m realdoor.cli --score-only

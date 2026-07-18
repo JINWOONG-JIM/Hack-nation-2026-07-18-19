@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% set step = 3 %}
+{% block title %}Prepare{% endblock %}
+{% block content %}
+
+<h1>Step 3 — Your packet</h1>
+
+{% if not submission %}
+<p class="status status-warn" role="status">
+  <span aria-hidden="true">!</span>
+  Confirm every value in <a href="/profile">step 1</a> before preparing a packet.
+</p>
+{% else %}
+
+<section aria-labelledby="readiness">
+  <h2 id="readiness">Is this ready for a reviewer?</h2>
+
+  {% if submission.readiness_status == 'READY_TO_REVIEW' %}
+  <p class="status status-ok" role="status">
+    <span aria-hidden="true">✓</span>
+    <strong>Ready to review.</strong>
+    A reviewer has what they need to start. This is not an approval — the
+    decision is still theirs.
+  </p>
+  {% else %}
+  <p class="status status-warn" role="status">
+    <span aria-hidden="true">!</span>
+    <strong>Needs review.</strong>
+    Something needs a human's attention before this can move forward. This is
+    not a rejection.
+  </p>
+  {% endif %}
+
+  {% if submission.review_detail %}
+  <h3>What needs attention</h3>
+  <ul class="reasons">
+    {% for item in submission.review_detail %}
+    <li>
+      <strong>{{ item.code.replace('_', ' ')|title }}</strong>
+      {% if item.document_id %}
+        <span class="docid">{{ item.document_id }}</span>
+      {% endif %}
+      <p>{{ item.explanation }}</p>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+
+<section aria-labelledby="checklist">
+  <h2 id="checklist">Document checklist</h2>
+  <table>
+    <caption class="visually-hidden">Required documents and whether you have them</caption>
+    <thead>
+      <tr>
+        <th scope="col">Document</th>
+        <th scope="col">Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for document_type in required %}
+      <tr>
+        <th scope="row">{{ document_type.replace('_', ' ')|title }}</th>
+        <td>
+          {% if document_type in submission.document_gaps %}
+            <span class="badge badge-warn">
+              <span aria-hidden="true">✗</span> Not provided
+            </span>
+          {% else %}
+            <span class="badge badge-ok">
+              <span aria-hidden="true">✓</span> Provided
+            </span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if submission.document_gaps %}
+  <p class="note">
+    Missing documents are listed for the reviewer. In this frozen scenario they
+    do not by themselves change the readiness status above — see the
+    architecture note for why.
+  </p>
+  {% endif %}
+</section>
+
+<section aria-labelledby="download">
+  <h2 id="download">Download your packet</h2>
+  <p>
+    The packet contains your confirmed values, the calculation, the rules that
+    were applied with their sources, and a log of the actions you took.
+    <strong>Nothing is sent anywhere.</strong> You download it and decide who to
+    give it to.
+  </p>
+  <p>
+    <a href="/packet.json" class="button primary" download>
+      Download packet (JSON)
+    </a>
+  </p>
+</section>
+
+<section aria-labelledby="audit">
+  <h2 id="audit">Activity log</h2>
+  <p class="small">
+    Records actions, consent, and the rule version in force. It never records
+    the contents of your documents.
+  </p>
+  <table>
+    <caption class="visually-hidden">Session activity log</caption>
+    <thead>
+      <tr>
+        <th scope="col">Time (UTC)</th>
+        <th scope="col">Action</th>
+        <th scope="col">Detail</th>
+        <th scope="col">Rules</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for entry in session.audit %}
+      <tr>
+        <td class="small">{{ entry.at }}</td>
+        <td>{{ entry.action.replace('_', ' ') }}</td>
+        <td class="small">{{ entry.detail }}</td>
+        <td class="small">{{ entry.rule_version }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+<section aria-labelledby="delete" id="delete" class="danger">
+  <h2 id="delete">Delete this session</h2>
+  <p>
+    Removes every extracted value and document from memory immediately. This
+    cannot be undone, and you will start again from the beginning.
+  </p>
+  <form method="post" action="/delete">
+    <button type="submit" class="destructive">Delete everything now</button>
+  </form>
+</section>
+
+{% endblock %}

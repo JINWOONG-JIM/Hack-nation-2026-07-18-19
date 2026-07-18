@@ -34,7 +34,7 @@ import numpy as np
 from ..models import ExtractedDocument, ExtractedField
 from ..safety import scan_lines
 from . import glyphmatch, parse, sourcebox
-from .layout import Line, pair_fields
+from .layout import Line, detect_issuer, pair_fields
 
 RENDER_DPI = 150
 POINTS_PER_INCH = 72
@@ -325,5 +325,6 @@ def extract(
         fields=fields,
         rasterized=True,
         injection_detected=bool(findings),
+        issuer=detect_issuer(lines),
         extractor="ocr",
     )

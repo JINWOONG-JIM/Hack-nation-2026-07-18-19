@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Start{% endblock %}
+{% block content %}
+
+{% if deleted %}
+<p class="status status-ok" role="status">
+  <span aria-hidden="true">✓</span>
+  Session deleted. All extracted values and documents were removed from memory.
+</p>
+{% endif %}
+
+<h1>Get your application ready</h1>
+
+<p class="lede">
+  Upload the documents you already have. RealDoor reads them, shows you exactly
+  where each value came from, applies the published rules with their sources,
+  and tells you what is still missing — so a housing reviewer can act on your
+  application the first time they see it.
+</p>
+
+<div class="callout">
+  <h2>What this tool will never do</h2>
+  <ul>
+    <li>Decide whether you are eligible, approved, denied, or prioritised.</li>
+    <li>Score you, rank you, or compare you to other applicants.</li>
+    <li>Send anything to a property or provider. You download; you submit.</li>
+    <li>Infer anything about your race, health, status, or family.</li>
+  </ul>
+  <p>A qualified human makes every decision. <a href="/data-use">See every field we read and why</a>.</p>
+</div>
+
+<h2>Choose a synthetic household</h2>
+<p>
+  This demo uses the organizer's synthetic fixtures in place of a file upload,
+  so no real document is ever handled. Each household is a different scenario.
+</p>
+
+<form method="post" action="/session">
+  <fieldset>
+    <legend>Household to open</legend>
+    {% for household_id in households %}
+    <div class="radio-row">
+      <input type="radio" id="hh-{{ household_id }}" name="household_id"
+             value="{{ household_id }}"
+             {% if loop.first %}checked{% endif %}>
+      <label for="hh-{{ household_id }}">{{ household_id }}</label>
+    </div>
+    {% endfor %}
+  </fieldset>
+  <button type="submit" class="primary">Open household</button>
+</form>
+
+{% endblock %}

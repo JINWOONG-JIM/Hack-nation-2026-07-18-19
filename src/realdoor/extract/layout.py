@@ -46,6 +46,26 @@ class Line:
         return 0 <= self.x0 < self.x1 <= width and 0 <= self.y0 < self.y1 <= height
 
 
+def detect_issuer(lines: list[Line]) -> str | None:
+    """The organisation that issued the document.
+
+    Kept as document metadata rather than an extracted field: the answer key
+    does not score it, but it is the only thing on a pay stub that reliably
+    distinguishes two employers from one employer who gave someone a raise.
+    It is the topmost non-boilerplate line on the page in every fixture.
+    """
+    candidates = [
+        line
+        for line in lines
+        if line.text.strip()
+        and not parse.is_noise(line.text)
+        and parse.normalize_caption(line.text) is None
+    ]
+    if not candidates:
+        return None
+    return max(candidates, key=lambda line: line.y1).text.strip()
+
+
 def pair_fields(
     lines: list[Line],
     page_size: tuple[float, float],

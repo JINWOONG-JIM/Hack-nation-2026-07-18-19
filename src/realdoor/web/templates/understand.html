@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% set step = 2 %}
+{% block title %}Understand{% endblock %}
+{% block content %}
+
+<h1>Step 2 — The rules, and the arithmetic</h1>
+
+{% if not submission %}
+<p class="status status-warn" role="status">
+  <span aria-hidden="true">!</span>
+  Nothing is calculated yet. Confirm every value in
+  <a href="/profile">step 1</a> first — {{ session.confirmed_count }} of
+  {{ session.fields|length }} are confirmed.
+</p>
+{% else %}
+
+<section aria-labelledby="calc">
+  <h2 id="calc">Your annual income, worked out in full</h2>
+
+  <table class="calc">
+    <caption class="visually-hidden">Income calculation with sources</caption>
+    <thead>
+      <tr>
+        <th scope="col">Source</th>
+        <th scope="col">Confirmed amount</th>
+        <th scope="col">How often</th>
+        <th scope="col">Basis</th>
+        <th scope="col">Per year</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for component in submission.income_components %}
+      <tr>
+        <th scope="row">
+          {{ component.kind|title }}
+          <span class="docid">{{ component.document_id }}</span>
+        </th>
+        <td>${{ '{:,.2f}'.format(component.periodic_amount) }}</td>
+        <td>{{ component.frequency }}</td>
+        <td class="small">{{ component.basis }}</td>
+        <td class="value">${{ '{:,.2f}'.format(component.annualized) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr>
+        <th scope="row" colspan="4">Total annual income</th>
+        <td class="value total">
+          ${{ '{:,.2f}'.format(submission.annualized_income) }}
+        </td>
+      </tr>
+    </tfoot>
+  </table>
+
+  {% if submission.threshold %}
+  <div class="compare">
+    <h3>Compared with the published limit</h3>
+    <dl>
+      <dt>Your confirmed annual income</dt>
+      <dd class="value">${{ '{:,.2f}'.format(submission.annualized_income) }}</dd>
+
+      <dt>Published limit, household size {{ submission.threshold.household_size }}</dt>
+      <dd class="value">${{ '{:,.0f}'.format(submission.threshold.amount) }}</dd>
+
+      <dt>Result of the comparison</dt>
+      <dd>
+        <strong>{{ submission.comparison.replace('_', ' ') }}</strong>
+        <span class="small">
+          (a numeric comparison — not a decision about your application)
+        </span>
+      </dd>
+
+      <dt>Where the limit comes from</dt>
+      <dd>
+        FY {{ submission.threshold.fiscal_year }} 60% MTSP limits,
+        {{ submission.threshold.hud_area }},
+        {{ submission.threshold.source_locator }}.
+        <a href="{{ submission.threshold.source_url }}">Official HUD source</a>
+      </dd>
+
+      <dt>Effective date</dt>
+      <dd>{{ submission.threshold.effective_date }}</dd>
+    </dl>
+  </div>
+  {% else %}
+  <p class="status status-warn" role="status">
+    <span aria-hidden="true">!</span>
+    Your household size is outside the published table, so there is no limit to
+    compare against. We have not estimated one.
+  </p>
+  {% endif %}
+</section>
+{% endif %}
+
+<section aria-labelledby="ask">
+  <h2 id="ask">Ask about the rules</h2>
+  <p>
+    Answers come only from the frozen rule corpus for this scenario, and each
+    one names the rule it came from. If a question is outside that corpus, the
+    answer says so rather than guessing.
+  </p>
+
+  <form method="post" action="/understand/ask">
+    <label for="question">Your question</label>
+    <input type="text" id="question" name="question" value="{{ question }}"
+           size="60" required
+           aria-describedby="question-help">
+    <p id="question-help" class="small">
+      For example: {{ examples[0] }}
+    </p>
+    <button type="submit" class="primary">Ask</button>
+  </form>
+
+  <details>
+    <summary>Example questions</summary>
+    <ul class="examples">
+      {% for example in examples %}
+      <li>
+        <form method="post" action="/understand/ask" class="inline">
+          <input type="hidden" name="question" value="{{ example }}">
+          <button type="submit" class="link">{{ example }}</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+  </details>
+
+  {% if answer %}
+  <div class="answer" role="status" aria-live="polite">
+    <h3>Answer</h3>
+    <p class="answer-text">{{ answer.text }}</p>
+    {% if answer.abstained %}
+      <p class="badge badge-warn">
+        <span aria-hidden="true">!</span> No rule in the corpus covers this
+      </p>
+    {% else %}
+      <p class="small">
+        Source:
+        {% for rule_id in answer.rule_ids %}<code>{{ rule_id }}</code>{% endfor %}
+        {% for citation in answer.citations %}
+          {% if citation.note %}— {{ citation.note }}{% endif %}
+        {% endfor %}
+      </p>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+
+{% endblock %}

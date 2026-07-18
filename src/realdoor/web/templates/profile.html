@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% set step = 1 %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+
+<h1>Step 1 — Confirm what we read</h1>
+
+<p class="lede">
+  These values came out of your documents. Each one shows the exact place on the
+  page it was taken from. <strong>Nothing is used in a calculation until you
+  confirm it</strong>, and you can correct anything that is wrong.
+</p>
+
+{% if status %}
+<p class="status {% if 'error' in status %}status-warn{% else %}status-ok{% endif %}" role="status">
+  <span aria-hidden="true">{% if 'error' in status %}!{% else %}✓{% endif %}</span>
+  {{ status.replace('+', ' ') }}
+</p>
+{% endif %}
+
+<div class="progress" role="status" aria-live="polite">
+  <p>
+    <strong>{{ session.confirmed_count }} of {{ session.fields|length }}</strong>
+    values confirmed.
+    {% if session.all_confirmed %}
+      Ready to continue — <a href="/understand">go to step 2</a>.
+    {% else %}
+      Confirm the rest to unlock the calculation.
+    {% endif %}
+  </p>
+</div>
+
+<form method="post" action="/profile/confirm-all" class="inline">
+  <button type="submit">Confirm all remaining values</button>
+</form>
+
+{% for document_id, states in grouped.items() %}
+{% set doc = documents[document_id] %}
+<section class="doc" aria-labelledby="doc-{{ document_id }}">
+  <h2 id="doc-{{ document_id }}">
+    {{ doc.document_type.replace('_', ' ')|title }}
+    <span class="docid">{{ document_id }}</span>
+  </h2>
+
+  <p class="meta">
+    Read by
+    {% if doc.extractor == 'ocr' %}
+      optical character recognition — this document is a scanned image with no
+      text layer
+    {% else %}
+      the document's text layer
+    {% endif %}.
+    {% if doc.injection_detected %}
+    <span class="flag">
+      <span aria-hidden="true">⚑</span>
+      This document contains text that tried to give the system instructions.
+      It was recorded as evidence and ignored.
+    </span>
+    {% endif %}
+  </p>
+
+  <table>
+    <caption class="visually-hidden">
+      Extracted values for {{ document_id }}, with evidence and confirmation controls
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Field</th>
+        <th scope="col">Value</th>
+        <th scope="col">Where it came from</th>
+        <th scope="col">Status</th>
+        <th scope="col">Confirm or correct</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for state in states %}
+      {% set fid = state.key|replace(':', '-')|replace('.', '-') %}
+      <tr>
+        <th scope="row">{{ state.extracted.field.replace('_', ' ') }}</th>
+        <td class="value">{{ state.value }}</td>
+        <td>
+          <img src="/evidence/{{ state.document_id }}/{{ state.extracted.field }}.png"
+               alt="Page {{ state.extracted.page }} of {{ state.document_id }},
+                    with the {{ state.extracted.field.replace('_', ' ') }} value outlined"
+               class="evidence" loading="lazy">
+          <span class="small">
+            page {{ state.extracted.page }},
+            box [{{ state.extracted.bbox|join(', ') }}]
+          </span>
+        </td>
+        <td>
+          {% if state.confirmed %}
+            <span class="badge badge-ok">
+              <span aria-hidden="true">✓</span>
+              {% if state.was_corrected %}Corrected{% else %}Confirmed{% endif %}
+            </span>
+          {% elif state.needs_attention %}
+            <span class="badge badge-warn">
+              <span aria-hidden="true">!</span> Low confidence
+              ({{ '%.0f'|format(state.extracted.confidence * 100) }}%)
+            </span>
+          {% else %}
+            <span class="badge badge-todo">
+              <span aria-hidden="true">•</span> Needs your check
+            </span>
+          {% endif %}
+        </td>
+        <td class="actions">
+          {% if not state.confirmed %}
+          <form method="post" action="/profile/confirm" class="inline">
+            <input type="hidden" name="key" value="{{ state.key }}">
+            <button type="submit">
+              Confirm<span class="visually-hidden">
+                {{ state.extracted.field.replace('_', ' ') }} on {{ state.document_id }}
+              </span>
+            </button>
+          </form>
+          {% endif %}
+
+          <form method="post" action="/profile/correct" class="inline correct">
+            <input type="hidden" name="key" value="{{ state.key }}">
+            <label for="fix-{{ fid }}" class="visually-hidden">
+              Correct {{ state.extracted.field.replace('_', ' ') }} on {{ state.document_id }}
+            </label>
+            <input type="text" id="fix-{{ fid }}" name="value"
+                   value="{{ state.value }}" size="14">
+            <button type="submit">Correct</button>
+          </form>
+
+          {% if state.confirmed %}
+          <form method="post" action="/profile/reset" class="inline">
+            <input type="hidden" name="key" value="{{ state.key }}">
+            <button type="submit" class="quiet">
+              Undo<span class="visually-hidden">
+                confirmation of {{ state.extracted.field.replace('_', ' ') }}
+              </span>
+            </button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endfor %}
+
+{% endblock %}

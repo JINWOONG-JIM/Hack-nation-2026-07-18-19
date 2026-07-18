@@ -48,6 +48,9 @@ class ExtractedDocument:
     rasterized: bool = False
     injection_detected: bool = False
     extractor: str = "text_layer"
+    # Issuing organisation. Metadata, not a scored field -- see
+    # layout.detect_issuer for why it is tracked.
+    issuer: str | None = None
 
     def get(self, name: str) -> Any:
         """Value of the first field with this name, or None."""

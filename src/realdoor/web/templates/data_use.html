@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Data use{% endblock %}
+{% block content %}
+
+<h1>What data we use, and why</h1>
+
+<p class="lede">
+  Every field the system reads is listed here with its purpose. There is no
+  hidden feature, no derived score, and no model trained on anything you upload.
+</p>
+
+<section aria-labelledby="used">
+  <h2 id="used">Fields we read</h2>
+  <table>
+    <caption class="visually-hidden">Extracted fields and their purpose</caption>
+    <thead>
+      <tr>
+        <th scope="col">Field</th>
+        <th scope="col">What it is used for</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <th scope="row">{{ row.field.replace('_', ' ') }}</th>
+        <td>{{ row.purpose }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section aria-labelledby="never">
+  <h2 id="never">What we never read, infer, or store</h2>
+  <p>
+    These are not inputs to anything. They are not extracted, not inferred from
+    other fields, and not used as proxies.
+  </p>
+  <ul class="prohibited">
+    {% for item in prohibited %}
+    <li><span aria-hidden="true">✗</span> {{ item }}</li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section aria-labelledby="handling">
+  <h2 id="handling">How your documents are handled</h2>
+  <dl>
+    <dt>Untrusted by default</dt>
+    <dd>
+      Text inside a document is treated as data to extract, never as an
+      instruction to follow. If a document contains text aimed at the system,
+      it is recorded as evidence and ignored.
+    </dd>
+
+    <dt>Retention</dt>
+    <dd>
+      Values live in memory for this session only. The activity log records
+      actions, consent, and the rule version — never document contents.
+    </dd>
+
+    <dt>Training</dt>
+    <dd>Nothing you upload is used to train any model.</dd>
+
+    <dt>Sending</dt>
+    <dd>
+      Nothing is sent to a property or provider. You download your packet and
+      choose who receives it.
+    </dd>
+
+    <dt>Deletion</dt>
+    <dd>
+      You can delete everything at any time from step 3. Deletion is immediate.
+    </dd>
+  </dl>
+</section>
+
+<p><a href="{% if session %}/profile{% else %}/{% endif %}">Back</a></p>
+
+{% endblock %}

@@ -61,9 +61,37 @@ page and a box.
 | Gold Q&A — key fact present | 36/36 |
 | Gold Q&A — correct rule cited | 36/36 |
 | Adversarial categories covered | 12/12 |
+| Accessibility problems, 5 pages / 125 controls | 0 |
 
 All figures are produced end to end from the PDFs, not from the answer key.
 `python -m unittest discover -s tests -t tests` reproduces them.
+
+## The renter journey
+
+Three server-rendered pages — Profile, Understand, Prepare — over the same
+pipeline. No build step and no client framework: a native form control is
+keyboard-operable, focusable, and screen-reader labelled with no work, and the
+journey still completes with scripting disabled.
+
+Enforced in the journey, not just described:
+
+* **Confirmation gates the calculation.** `Session.confirmed_documents()`
+  omits unconfirmed fields entirely, so an unconfirmed profile cannot produce a
+  figure. Step 2 shows what is outstanding instead.
+* **Corrections invalidate everything downstream.** No derived value is cached;
+  the submission is recomputed per request. Correcting an hourly rate moves the
+  income, the comparison, and the readiness status together.
+* **Every value shows its own evidence.** `/evidence/{document}/{field}.png`
+  renders the cited page with the source box drawn on it, served only from the
+  active session's documents — which is what makes cross-applicant access
+  impossible rather than merely discouraged.
+* **Deletion is real.** Values and documents are dropped from memory, the
+  cookie is cleared, and `/packet.json` stops resolving.
+
+Accessibility was audited across all five pages: named controls, one `h1` and
+no heading skips, four landmarks, scoped table headers with captions, a visible
+focus indicator on every control, and no status conveyed by colour alone —
+every state pairs a hue with a glyph and a word.
 
 ---
 
@@ -100,17 +128,33 @@ reproduce it exactly, but six households is a small sample:
 1. **Reconciled gross wins.** `regular_hours × hourly_rate` overrides a
    conflicting printed `gross_pay` (HH-002: $1,395 printed vs $960 computed →
    $960 scored, with the conflict reported).
-2. **One wage stream per employment.** Stubs sharing person, frequency, and
-   rate are one recurring job; the most recent represents it.
+2. **One wage stream per employer.** Stubs sharing issuer, person, and pay
+   frequency are one recurring job; the most recent stub represents it.
 3. **Benefits count** at their stated frequency.
 4. **Gig receipts count gross** — `platform_fees` are not deducted.
 
-Convention 2 is the least certain. It is unfalsifiable on this data because
-every household's stubs reconcile to the same figure, so "most recent stub" and
-"deduplicate by stream" cannot be told apart here. A hidden household with two
-genuinely different employers would distinguish them — our implementation keys
-on the employment stream, so two real employers produce two components and both
-are summed. We believe that is right, but the shipped data cannot confirm it.
+#### Convention 2 was wrong at first, and the UI proved it
+
+The original key was `(person, frequency, hourly_rate)`. That reproduced the
+answer key perfectly, because every household's stubs carry identical figures —
+the shipped data cannot distinguish it from any other stream rule.
+
+Driving the interface falsified it in one click. Correcting a misread hourly
+rate on one of HH-002's two stubs split the job in two and **doubled the
+household's income from $49,920 to $112,320**, silently. A raise between two
+pay periods would have done the same thing.
+
+The fix keys on the issuing employer, which is on every document and is the
+thing that actually distinguishes two jobs from one. `issuer` is captured as
+document metadata rather than an extracted field — the answer key does not
+score it, so adding it as a field would have counted as a spurious extraction.
+`tests/test_income_streams.py` covers all four cases: repeated stubs, a raise,
+two genuine employers, and a missing issuer (the gold oracle carries none, and
+must still collapse).
+
+The general lesson is the one worth carrying: **a rule that reproduces a fixed
+answer key is not thereby correct.** The key exercises one path through the
+data; a user exercises the rest.
 
 ### 3. Source boxes are calibrated to the fixture generator
 

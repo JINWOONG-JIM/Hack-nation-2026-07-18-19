@@ -70,12 +70,20 @@ def reconcile_gross(doc: ExtractedDocument) -> tuple[float, bool, str]:
 
 
 def _stream_key(doc: ExtractedDocument) -> tuple:
-    """Identity of a recurring employment stream (convention 2)."""
+    """Identity of a recurring employment stream (convention 2).
+
+    Keyed on the issuing employer, not on the pay figures. Keying on the rate
+    would split one job into two the moment someone gets a raise -- or the
+    moment a renter corrects a misread rate on one stub, which doubles their
+    income and is exactly the kind of silent error this tool exists to prevent.
+    Two stubs from the same employer at the same cadence are one job; two
+    employers are two jobs.
+    """
     values = doc.as_map()
     return (
+        doc.issuer,
         values.get("person_name"),
         values.get("pay_frequency"),
-        values.get("hourly_rate"),
     )
 
 

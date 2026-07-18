@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "realdoor",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "uvicorn", "realdoor.web.app:app", "--port", "8420"],
+      "port": 8420
+    }
+  ]
+}

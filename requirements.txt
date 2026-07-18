@@ -1,0 +1,8 @@
+# Extraction
+PyMuPDF>=1.24          # text layer, bboxes, page rendering
+rapidocr-onnxruntime>=1.3  # raster fallback; no system binary required
+numpy>=1.26
+Pillow>=10.0
+
+# Validation
+jsonschema>=4.0

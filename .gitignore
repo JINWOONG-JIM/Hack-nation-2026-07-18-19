@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+out/
+.venv/
+
+# The organizer pack is DRAFT and not licensed for external distribution.
+# Keep a local working copy only; never commit or publish it.
+pack/

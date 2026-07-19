@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2026 RealDoor challenge submission
+Copyright (c) 2026 JINWOONG-JIM
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -23,5 +23,6 @@ SOFTWARE.
 ---
 
 This repository does not include the RealDoor organizer starter pack, which is
-marked DRAFT and not licensed for external distribution. Third-party runtime
-dependencies retain their own licences; see SUBMISSION.md.
+marked DRAFT and not licensed for external distribution. Set REALDOOR_PACK to
+your own copy; see README.md. Third-party runtime dependencies retain their own
+licences; see SUBMISSION.md.
